@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Formularios Técnicos · SURTECHNIK</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f2f5; min-height: 100vh; color: #1a1a2e; }
+
+.app-header { background: #1e1b4b; color: white; padding: 14px 20px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+.logo-badge { background: #4f46e5; color: white; font-size: 13px; font-weight: 800; padding: 6px 10px; border-radius: 6px; letter-spacing: 0.5px; }
+.app-header h1 { font-size: 16px; font-weight: 700; }
+.app-header span { font-size: 12px; color: #a5b4fc; margin-left: auto; }
+
+.form-selector { display: flex; gap: 10px; padding: 14px 16px; overflow-x: auto; background: #1e1b4b; border-top: 1px solid #312e81; -webkit-overflow-scrolling: touch; }
+.form-selector::-webkit-scrollbar { display: none; }
+.sel-btn { flex-shrink: 0; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.15); color: white; padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+.sel-btn:hover { background: rgba(255,255,255,0.15); }
+.sel-btn.active { background: #4f46e5; border-color: #6366f1; }
+.sel-btn.hist-btn { background: rgba(251,191,36,0.15); border-color: rgba(251,191,36,0.4); color: #fbbf24; }
+.sel-btn.hist-btn.active { background: #b45309; border-color: #d97706; color: white; }
+
+.content { padding: 16px; max-width: 900px; margin: 0 auto; }
+.form-panel { display: none; }
+.form-panel.active { display: block; }
+
+.card { background: white; border-radius: 14px; border: 1px solid #e2e8f0; margin-bottom: 14px; overflow: hidden; }
+.card-header { background: #1e1b4b; color: white; padding: 12px 18px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+.card-header.accent { background: #4f46e5; }
+.card-header.blue { background: #0f172a; }
+.card-header.gold { background: #92400e; }
+.card-body { padding: 16px 18px; }
+
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.6px; }
+.field input, .field select, .field textarea { border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; font-size: 15px; color: #1a1a2e; background: #f8fafc; transition: border-color 0.2s; -webkit-appearance: none; width: 100%; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #4f46e5; background: white; }
+.field input[type="number"] { font-family: monospace; font-size: 16px; font-weight: 700; color: #1e1b4b; }
+.field textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+.meas-table { width: 100%; border-collapse: collapse; }
+.meas-table th { background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 14px; text-align: left; border-bottom: 2px solid #e2e8f0; }
+.meas-table td { padding: 8px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+.meas-table tr:last-child td { border-bottom: none; }
+.letter { font-size: 18px; font-weight: 800; color: #4f46e5; font-family: monospace; min-width: 32px; display: inline-block; }
+.concept { font-size: 13px; color: #374151; font-weight: 500; }
+.meas-input { border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; font-size: 16px; font-weight: 700; color: #1e1b4b; font-family: monospace; background: #f8fafc; width: 120px; text-align: right; -webkit-appearance: none; }
+.meas-input:focus { outline: none; border-color: #4f46e5; background: white; }
+.mm-tag { font-size: 11px; font-weight: 700; color: #94a3b8; margin-left: 6px; }
+.diagram-wrap { display: flex; align-items: center; justify-content: center; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; padding: 16px; }
+
+.check-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.check-item { display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; cursor: pointer; transition: all 0.15s; user-select: none; font-size: 13px; font-weight: 500; color: #374151; }
+.check-item:hover { border-color: #a5b4fc; background: #eef2ff; }
+.check-item.checked { border-color: #4f46e5; background: #eef2ff; color: #3730a3; }
+.check-item input[type="checkbox"] { display: none; }
+.check-box { width: 18px; height: 18px; border: 2px solid #cbd5e1; border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: white; }
+.check-item.checked .check-box { background: #4f46e5; border-color: #4f46e5; }
+.check-box::after { content: ''; width: 5px; height: 9px; border: 2px solid white; border-top: none; border-left: none; transform: rotate(45deg) translate(-1px,-1px); display: none; }
+.check-item.checked .check-box::after { display: block; }
+
+.subgroup-label { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; margin-top: 14px; }
+.subgroup-label:first-child { margin-top: 0; }
+.info-note { font-size: 12px; color: #64748b; background: #f8fafc; border-left: 3px solid #4f46e5; padding: 8px 12px; border-radius: 0 6px 6px 0; margin-top: 10px; line-height: 1.5; }
+
+.sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.sig-box { border: 1.5px dashed #cbd5e1; border-radius: 10px; padding: 14px; }
+.sig-label { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+.sig-canvas { width: 100%; height: 110px; border-radius: 6px; background: #f8fafc; border: 1px solid #e2e8f0; cursor: crosshair; touch-action: none; display: block; }
+.sig-clear { font-size: 12px; color: #94a3b8; background: none; border: none; cursor: pointer; padding: 6px 0; }
+
+/* ACCIONES */
+.actions { display: flex; gap: 10px; padding: 14px 16px; background: white; border-top: 1px solid #e2e8f0; position: sticky; bottom: 0; z-index: 50; }
+.btn { flex: 1; padding: 13px 8px; border-radius: 10px; font-size: 13px; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; }
+.btn-primary { background: #4f46e5; color: white; }
+.btn-primary:hover { background: #4338ca; }
+.btn-secondary { background: #f1f5f9; color: #475569; border: 1.5px solid #e2e8f0; }
+.btn-secondary:hover { background: #e2e8f0; }
+.btn-gold { background: #d97706; color: white; }
+.btn-gold:hover { background: #b45309; }
+.btn-danger { background: #fef2f2; color: #dc2626; border: 1.5px solid #fecaca; }
+
+/* HISTORIAL */
+.hist-empty { text-align: center; padding: 48px 20px; color: #94a3b8; }
+.hist-empty div { font-size: 40px; margin-bottom: 12px; }
+.hist-empty p { font-size: 15px; }
+
+.hist-item { background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 14px; }
+.hist-item:hover { border-color: #a5b4fc; }
+.hist-icon { width: 44px; height: 44px; border-radius: 10px; background: #eef2ff; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.hist-info { flex: 1; min-width: 0; }
+.hist-info h3 { font-size: 15px; font-weight: 700; color: #1e1b4b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hist-info p { font-size: 12px; color: #64748b; margin-top: 2px; }
+.hist-meta { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+.hist-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.hist-btn { padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; border: none; cursor: pointer; }
+.hist-btn-load { background: #eef2ff; color: #4f46e5; }
+.hist-btn-pdf { background: #f0fdf4; color: #15803d; }
+.hist-btn-del { background: #fef2f2; color: #dc2626; }
+
+/* MODAL PDF */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.modal-overlay.hidden { display: none; }
+.modal { background: white; border-radius: 16px; padding: 24px; max-width: 480px; width: 100%; }
+.modal h2 { font-size: 18px; font-weight: 700; color: #1e1b4b; margin-bottom: 8px; }
+.modal p { font-size: 14px; color: #64748b; line-height: 1.6; margin-bottom: 20px; }
+.modal-steps { background: #f8fafc; border-radius: 10px; padding: 14px 16px; margin-bottom: 20px; }
+.modal-step { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; font-size: 13px; color: #374151; }
+.modal-step:last-child { margin-bottom: 0; }
+.step-num { background: #4f46e5; color: white; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+.modal-btns { display: flex; gap: 10px; }
+.modal-btns button { flex: 1; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700; border: none; cursor: pointer; }
+.btn-print { background: #4f46e5; color: white; }
+.btn-cancel { background: #f1f5f9; color: #475569; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #1e1b4b; color: white; padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; z-index: 999; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+.toast.show { opacity: 1; }
+
+/* PRINT */
+@media print {
+  .app-header, .form-selector, .actions, .modal-overlay { display: none !important; }
+  body { background: white; }
+  .content { padding: 0; max-width: 100%; }
+  .card { break-inside: avoid; border: 1px solid #ccc; }
+  .form-panel { display: block !important; }
+  .form-panel:not(.active) { display: none !important; }
+  #panel-historial { display: none !important; }
+  .info-note { display: none; }
+}
+
+@media (max-width: 600px) {
+  .field-grid { grid-template-columns: 1fr; }
+  .sig-grid { grid-template-columns: 1fr; }
+  .meas-input { width: 100px; }
+  .hist-btn-pdf { display: none; }
+}
+</style>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/x-icon" href="./favicon.ico">
+<meta name="theme-color" content="#1e1b4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ST Formularios">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="ST Formularios">
+</head>
+<body>
+
+<div class="app-header">
+  <div class="logo-badge">ST</div>
+  <div>
+    <h1>Formularios Técnicos</h1>
+  </div>
+  <span id="today-date"></span>
+</div>
+
+<div class="form-selector">
+  <button class="sel-btn active" onclick="showForm('enrollable',this)">🔄 Enrollable</button>
+  <button class="sel-btn" onclick="showForm('batiente',this)">🚪 Batiente</button>
+  <button class="sel-btn" onclick="showForm('corredera',this)">↔️ Corredera</button>
+  <button class="sel-btn" onclick="showForm('seccional',this)">⬆️ Seccional</button>
+  <button class="sel-btn" onclick="showForm('cristal',this)">🪟 Cristal</button>
+  <button class="sel-btn" onclick="showForm('barrera',this)">🚧 Barrera</button>
+  <button class="sel-btn hist-btn" onclick="showForm('historial',this)">📋 Historial</button>
+</div>
+
+<div class="content">
+
+<!-- ===== ENROLLABLE ===== -->
+<div class="form-panel active" id="panel-enrollable">
+  <div class="card">
+    <div class="card-header">Hoja de pedido · Puertas enrollables (aluminio y acero)</div>
+    <div class="card-body">
+      <div class="field-grid">
+        <div class="field"><label>Cliente / Obra</label><input type="text" id="en-cliente" placeholder="Nombre del cliente u obra"></div>
+        <div class="field"><label>Nº Presupuesto</label><input type="text" id="en-presup" placeholder="ST-2026-XXX"></div>
+        <div class="field"><label>Dirección de instalación</label><input type="text" id="en-dir" placeholder="Calle, número, municipio"></div>
+        <div class="field"><label>Fecha de trabajo</label><input type="date" id="en-fecha"></div>
+        <div class="field"><label>Técnico responsable</label><input type="text" id="en-tec" placeholder="Nombre del técnico"></div>
+        <div class="field"><label>Teléfono cliente</label><input type="tel" id="en-tel" placeholder="6XX XXX XXX"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">1. Dimensionamiento del hueco</div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:20px;align-items:start;">
+        <table class="meas-table">
+          <thead><tr><th>Letra</th><th>Concepto</th><th>Medida</th></tr></thead>
+          <tbody>
+            <tr><td><span class="letter">L</span></td><td class="concept">Ancho libre entre mochetas</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="en-L" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">H</span></td><td class="concept">Alto libre desde suelo terminado</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="en-H" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">A</span></td><td class="concept">Espacio libre del dintel</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="en-A" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">B</span></td><td class="concept">Mocheta lateral izquierda</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="en-B" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">C</span></td><td class="concept">Mocheta lateral derecha</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="en-C" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">G</span></td><td class="concept">Espacio lateral para guías (cada lado)</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="en-G" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+          </tbody>
+        </table>
+        <div class="diagram-wrap" style="min-width:150px;">
+          <svg viewBox="0 0 155 175" width="145" height="165">
+            <rect x="10" y="28" width="135" height="130" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5" rx="2"/>
+            <rect x="10" y="28" width="135" height="20" fill="#c7d2fe" stroke="#4f46e5" stroke-width="1"/>
+            <text x="77" y="42" text-anchor="middle" font-size="8.5" fill="#3730a3" font-weight="700">← DINTEL (A) →</text>
+            <text x="4" y="98" text-anchor="middle" font-size="8.5" fill="#4f46e5" font-weight="700" transform="rotate(-90,12,98)">H</text>
+            <text x="16" y="108" font-size="8" fill="#4f46e5" font-weight="700">←B→</text>
+            <text x="104" y="108" font-size="8" fill="#4f46e5" font-weight="700">←C→</text>
+            <text x="77" y="168" text-anchor="middle" font-size="8.5" fill="#3730a3" font-weight="700">← ANCHO LUZ (L) →</text>
+            <line x1="10" y1="163" x2="145" y2="163" stroke="#4f46e5" stroke-width="1" stroke-dasharray="4,2"/>
+          </svg>
+        </div>
+      </div>
+      <p class="info-note">⚠️ Mín. dintel A=200mm para tambor estándar. Verificar plomada en mochetas antes de confirmar L.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">2. Especificaciones técnicas y acabado</div>
+    <div class="card-body">
+      <div class="subgroup-label">Configuración de lamas</div>
+      <div class="check-group" id="en-lamas"></div>
+      <div class="subgroup-label">Material</div>
+      <div class="check-group" id="en-material"></div>
+      <div class="subgroup-label">Color</div>
+      <div class="check-group" id="en-color"></div>
+      <div class="field" style="margin-top:12px;max-width:240px;"><label>Código RAL especial</label><input type="text" id="en-ral" placeholder="Ej: RAL 6005"></div>
+      <div class="subgroup-label">Accesorios</div>
+      <div class="check-group" id="en-accesorios"></div>
+      <div class="field" style="margin-top:12px;max-width:180px;"><label>Lamas con ventana (cantidad)</label><input type="number" id="en-ventanas" placeholder="0"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">3. Motorización, accionamiento y seguridades</div>
+    <div class="card-body">
+      <div class="subgroup-label">Accionamiento</div>
+      <div class="check-group" id="en-motor"></div>
+      <div class="subgroup-label">Seguridad y mandos</div>
+      <div class="check-group" id="en-seguridad"></div>
+      <div class="field" style="margin-top:12px;max-width:160px;"><label>Cantidad de mandos</label><input type="number" id="en-mandos" placeholder="0"></div>
+      <div class="subgroup-label">Alimentación eléctrica</div>
+      <div class="check-group" id="en-alimentacion"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header blue">4. Indicaciones técnicas adicionales</div>
+    <div class="card-body">
+      <div class="field"><label>Observaciones y condicionantes de obra</label><textarea id="en-notas" placeholder="Condicionantes especiales, estado del forjado, trabajos previos necesarios, acceso a obra..."></textarea></div>
+      <div class="field" style="margin-top:12px;"><label>Referencia de fotografías tomadas</label><input type="text" id="en-fotos" placeholder="foto1_hueco.jpg, foto2_dintel.jpg..."></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Firmas y conformidad</div>
+    <div class="card-body">
+      <div class="sig-grid">
+        <div class="sig-box"><div class="sig-label">Técnico certificado SURTECHNIK</div><canvas class="sig-canvas" id="sig-en-tec" width="400" height="110"></canvas><button class="sig-clear" onclick="clearSig('sig-en-tec')">✕ Borrar</button></div>
+        <div class="sig-box"><div class="sig-label">Firma y conformidad del cliente</div><canvas class="sig-canvas" id="sig-en-cli" width="400" height="110"></canvas><button class="sig-clear" onclick="clearSig('sig-en-cli')">✕ Borrar</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BATIENTE ===== -->
+<div class="form-panel" id="panel-batiente">
+  <div class="card">
+    <div class="card-header">Hoja de pedido · Puertas batientes y pivotantes</div>
+    <div class="card-body">
+      <div class="field-grid">
+        <div class="field"><label>Cliente / Obra</label><input type="text" id="ba-cliente" placeholder="Nombre del cliente u obra"></div>
+        <div class="field"><label>Nº Presupuesto</label><input type="text" id="ba-presup" placeholder="ST-2026-XXX"></div>
+        <div class="field"><label>Dirección de instalación</label><input type="text" id="ba-dir" placeholder="Calle, número, municipio"></div>
+        <div class="field"><label>Fecha de trabajo</label><input type="date" id="ba-fecha"></div>
+        <div class="field"><label>Técnico responsable</label><input type="text" id="ba-tec" placeholder="Nombre del técnico"></div>
+        <div class="field"><label>Teléfono cliente</label><input type="tel" id="ba-tel" placeholder="6XX XXX XXX"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">1. Dimensionamiento del hueco</div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:20px;align-items:start;">
+        <table class="meas-table">
+          <thead><tr><th>Letra</th><th>Concepto</th><th>Medida</th></tr></thead>
+          <tbody>
+            <tr><td><span class="letter">L</span></td><td class="concept">Ancho libre entre mochetas</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="ba-L" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">H</span></td><td class="concept">Alto libre desde suelo terminado</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="ba-H" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">A</span></td><td class="concept">Espacio libre del dintel</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="ba-A" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">B</span></td><td class="concept">Mocheta lateral izquierda</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="ba-B" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">C</span></td><td class="concept">Mocheta lateral derecha</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="ba-C" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">P</span></td><td class="concept">Profundidad mocheta (paso libre)</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="ba-P" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+          </tbody>
+        </table>
+        <div class="diagram-wrap" style="min-width:150px;">
+          <svg viewBox="0 0 155 175" width="145" height="165">
+            <rect x="10" y="28" width="135" height="130" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5" rx="2"/>
+            <rect x="10" y="28" width="135" height="20" fill="#c7d2fe" stroke="#4f46e5" stroke-width="1"/>
+            <text x="77" y="42" text-anchor="middle" font-size="8.5" fill="#3730a3" font-weight="700">← DINTEL [A] →</text>
+            <text x="4" y="98" text-anchor="middle" font-size="8.5" fill="#4f46e5" font-weight="700" transform="rotate(-90,12,98)">[H]</text>
+            <text x="14" y="108" font-size="8" fill="#4f46e5" font-weight="700">←[B]</text>
+            <text x="104" y="108" font-size="8" fill="#4f46e5" font-weight="700">[C]→</text>
+            <line x1="77" y1="48" x2="77" y2="158" stroke="#4f46e5" stroke-width="1" stroke-dasharray="5,3"/>
+            <text x="77" y="168" text-anchor="middle" font-size="8.5" fill="#3730a3" font-weight="700">← ANCHO LUZ [L] →</text>
+            <line x1="10" y1="163" x2="145" y2="163" stroke="#4f46e5" stroke-width="1" stroke-dasharray="4,2"/>
+          </svg>
+        </div>
+      </div>
+      <p class="info-note">⚠️ Medir profundidad P para calcular radio de giro. Verificar nivelación del suelo para el tope físico.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">2. Tipología y componentes</div>
+    <div class="card-body">
+      <div class="subgroup-label">Configuración de hoja</div>
+      <div class="check-group" id="ba-tipo"></div>
+      <div class="subgroup-label">Sentido de apertura</div>
+      <div class="check-group" id="ba-sentido"></div>
+      <div class="subgroup-label">Herrajes y componentes</div>
+      <div class="check-group" id="ba-herrajes"></div>
+      <div class="subgroup-label">Material y acabado</div>
+      <div class="check-group" id="ba-acabado"></div>
+      <div class="field" style="margin-top:12px;max-width:240px;"><label>Código RAL / acabado especial</label><input type="text" id="ba-ral" placeholder="Ej: RAL 7016 Antracita"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">3. Automatización y seguridades</div>
+    <div class="card-body">
+      <div class="subgroup-label">Tipo de automatismo</div>
+      <div class="check-group" id="ba-auto"></div>
+      <div class="subgroup-label">Topes y retención</div>
+      <div class="check-group" id="ba-topes"></div>
+      <div class="subgroup-label">Seguridad y mandos</div>
+      <div class="check-group" id="ba-seguridad"></div>
+      <div class="field" style="margin-top:12px;max-width:160px;"><label>Cantidad de mandos</label><input type="number" id="ba-mandos" placeholder="0"></div>
+      <div class="subgroup-label">Alimentación eléctrica</div>
+      <div class="check-group" id="ba-alimentacion"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header blue">4. Indicaciones técnicas adicionales</div>
+    <div class="card-body">
+      <div class="field"><label>Observaciones y condicionantes de obra</label><textarea id="ba-notas" placeholder="Tipo de pavimento, zócalo, estado del marco, distancia al punto de luz..."></textarea></div>
+      <div class="field" style="margin-top:12px;"><label>Referencia de fotografías tomadas</label><input type="text" id="ba-fotos" placeholder="foto1_hueco.jpg, foto2_dintel.jpg..."></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Firmas y conformidad</div>
+    <div class="card-body">
+      <div class="sig-grid">
+        <div class="sig-box"><div class="sig-label">Técnico certificado SURTECHNIK</div><canvas class="sig-canvas" id="sig-ba-tec" width="400" height="110"></canvas><button class="sig-clear" onclick="clearSig('sig-ba-tec')">✕ Borrar</button></div>
+        <div class="sig-box"><div class="sig-label">Firma y conformidad del cliente</div><canvas class="sig-canvas" id="sig-ba-cli" width="400" height="110"></canvas><button class="sig-clear" onclick="clearSig('sig-ba-cli')">✕ Borrar</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CORREDERA ===== -->
+<div class="form-panel" id="panel-corredera">
+  <div class="card">
+    <div class="card-header">Hoja de pedido · Puertas correderas y cancelas metálicas</div>
+    <div class="card-body">
+      <div class="field-grid">
+        <div class="field"><label>Cliente / Obra</label><input type="text" id="co-cliente" placeholder="Nombre del cliente u obra"></div>
+        <div class="field"><label>Nº Presupuesto</label><input type="text" id="co-presup" placeholder="ST-2026-XXX"></div>
+        <div class="field"><label>Dirección de instalación</label><input type="text" id="co-dir" placeholder="Calle, número, municipio"></div>
+        <div class="field"><label>Fecha de trabajo</label><input type="date" id="co-fecha"></div>
+        <div class="field"><label>Técnico responsable</label><input type="text" id="co-tec" placeholder="Nombre del técnico"></div>
+        <div class="field"><label>Teléfono cliente</label><input type="tel" id="co-tel" placeholder="6XX XXX XXX"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">1. Dimensionamiento del hueco</div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:20px;align-items:start;">
+        <table class="meas-table">
+          <thead><tr><th>Letra</th><th>Concepto</th><th>Medida</th></tr></thead>
+          <tbody>
+            <tr><td><span class="letter">L</span></td><td class="concept">Ancho libre entre mochetas</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="co-L" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">H</span></td><td class="concept">Alto libre desde suelo terminado</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="co-H" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">A</span></td><td class="concept">Espacio libre del dintel</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="co-A" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">B</span></td><td class="concept">Mocheta lateral izquierda</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="co-B" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">C</span></td><td class="concept">Mocheta lateral derecha</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="co-C" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">F</span></td><td class="concept">Fondo libre disponible (retranqueo)</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="co-F" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">P</span></td><td class="concept">Peso estimado de la cancela</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="co-P" placeholder="0"><span class="mm-tag">kg</span></div></td></tr>
+          </tbody>
+        </table>
+        <div class="diagram-wrap" style="min-width:150px;">
+          <svg viewBox="0 0 155 185" width="145" height="175">
+            <rect x="10" y="28" width="125" height="140" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5" rx="2"/>
+            <rect x="10" y="28" width="125" height="20" fill="#c7d2fe" stroke="#4f46e5" stroke-width="1"/>
+            <text x="72" y="42" text-anchor="middle" font-size="8" fill="#3730a3" font-weight="700">← DINTEL (A) →</text>
+            <text x="4" y="108" text-anchor="middle" font-size="8" fill="#4f46e5" font-weight="700" transform="rotate(-90,12,108)">H</text>
+            <text x="14" y="115" font-size="8" fill="#4f46e5" font-weight="700">←B→</text>
+            <text x="96" y="115" font-size="8" fill="#4f46e5" font-weight="700">←C→</text>
+            <text x="72" y="178" text-anchor="middle" font-size="8" fill="#3730a3" font-weight="700">← ANCHO LUZ (L) →</text>
+            <line x1="10" y1="173" x2="135" y2="173" stroke="#4f46e5" stroke-width="1" stroke-dasharray="4,2"/>
+            <rect x="135" y="48" width="14" height="110" fill="#ddd6fe" stroke="#6366f1" stroke-width="1" rx="2"/>
+            <text x="142" y="108" text-anchor="middle" font-size="7.5" fill="#4f46e5" font-weight="700" transform="rotate(90,142,108)">← F →</text>
+          </svg>
+        </div>
+      </div>
+      <p class="info-note">⚠️ Fondo F mínimo = L+300mm estándar. Cantilever: F mínimo = L×1.5. Verificar nivelación en todo el recorrido.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">2. Estructura y tipología</div>
+    <div class="card-body">
+      <div class="subgroup-label">Sistema de deslizamiento</div>
+      <div class="check-group" id="co-sistema"></div>
+      <div class="subgroup-label">Material del bastidor</div>
+      <div class="check-group" id="co-material"></div>
+      <div class="subgroup-label">Relleno de la hoja</div>
+      <div class="check-group" id="co-relleno"></div>
+      <div class="subgroup-label">Color</div>
+      <div class="check-group" id="co-color"></div>
+      <div class="field" style="margin-top:12px;max-width:240px;"><label>Código RAL especial</label><input type="text" id="co-ral" placeholder="Ej: RAL 7016 Antracita"></div>
+      <div class="subgroup-label">Puerta peatonal</div>
+      <div class="check-group" id="co-peatonal"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">3. Motorización y seguridades</div>
+    <div class="card-body">
+      <div class="subgroup-label">Motor reductor</div>
+      <div class="check-group" id="co-motor"></div>
+      <div class="subgroup-label">Sistema de transmisión</div>
+      <div class="check-group" id="co-cremallera"></div>
+      <div class="subgroup-label">Seguridad y dispositivos</div>
+      <div class="check-group" id="co-seguridad"></div>
+      <div class="field" style="margin-top:12px;max-width:160px;"><label>Cantidad de mandos</label><input type="number" id="co-mandos" placeholder="0"></div>
+      <div class="subgroup-label">Alimentación eléctrica</div>
+      <div class="check-group" id="co-alimentacion"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header blue">4. Indicaciones técnicas adicionales</div>
+    <div class="card-body">
+      <div class="field"><label>Observaciones y condicionantes de obra</label><textarea id="co-notas" placeholder="Estado del pavimento, pendiente, arquetas en recorrido, distancia al punto de luz..."></textarea></div>
+      <div class="field" style="margin-top:12px;"><label>Referencia de fotografías tomadas</label><input type="text" id="co-fotos" placeholder="foto1_hueco.jpg, foto2_recorrido.jpg..."></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Firmas y conformidad</div>
+    <div class="card-body">
+      <div class="sig-grid">
+        <div class="sig-box"><div class="sig-label">Técnico certificado SURTECHNIK</div><canvas class="sig-canvas" id="sig-co-tec" width="400" height="110"></canvas><button class="sig-clear" onclick="clearSig('sig-co-tec')">✕ Borrar</button></div>
+        <div class="sig-box"><div class="sig-label">Firma y conformidad del cliente</div><canvas class="sig-canvas" id="sig-co-cli" width="400" height="110"></canvas><button class="sig-clear" onclick="clearSig('sig-co-cli')">✕ Borrar</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECCIONAL ===== -->
+<div class="form-panel" id="panel-seccional">
+  <div class="card">
+    <div class="card-header">Hoja de pedido · Puertas seccionales (residencial e industrial)</div>
+    <div class="card-body">
+      <div class="field-grid">
+        <div class="field"><label>Cliente / Obra</label><input type="text" id="se-cliente" placeholder="Nombre del cliente u obra"></div>
+        <div class="field"><label>Nº Presupuesto</label><input type="text" id="se-presup" placeholder="ST-2026-XXX"></div>
+        <div class="field"><label>Dirección de instalación</label><input type="text" id="se-dir" placeholder="Calle, número, municipio"></div>
+        <div class="field"><label>Fecha de trabajo</label><input type="date" id="se-fecha"></div>
+        <div class="field"><label>Técnico responsable</label><input type="text" id="se-tec" placeholder="Nombre del técnico"></div>
+        <div class="field"><label>Teléfono cliente</label><input type="tel" id="se-tel" placeholder="6XX XXX XXX"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">1. Dimensionamiento del hueco</div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:20px;align-items:start;">
+        <table class="meas-table">
+          <thead><tr><th>Letra</th><th>Concepto</th><th>Medida</th></tr></thead>
+          <tbody>
+            <tr><td><span class="letter">L</span></td><td class="concept">Ancho libre entre mochetas</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="se-L" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">H</span></td><td class="concept">Alto libre desde suelo terminado</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="se-H" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">A</span></td><td class="concept">Espacio libre del dintel</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="se-A" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">B</span></td><td class="concept">Mocheta lateral izquierda</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="se-B" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">C</span></td><td class="concept">Mocheta lateral derecha</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="se-C" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">F</span></td><td class="concept">Fondo libre bajo techo (para raíles)</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="se-F" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">T</span></td><td class="concept">Altura total hasta techo</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="se-T" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+          </tbody>
+        </table>
+        <div class="diagram-wrap" style="min-width:150px;">
+          <svg viewBox="0 0 155 185" width="145" height="175">
+            <rect x="10" y="28" width="135" height="140" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5" rx="2"/>
+            <rect x="10" y="28" width="135" height="20" fill="#c7d2fe" stroke="#4f46e5" stroke-width="1"/>
+            <text x="77" y="42" text-anchor="middle" font-size="8.5" fill="#3730a3" font-weight="700">← DINTEL (A) →</text>
+            <text x="4" y="108" text-anchor="middle" font-size="8.5" fill="#4f46e5" font-weight="700" transform="rotate(-90,12,108)">H</text>
+            <text x="14" y="118" font-size="8" fill="#4f46e5" font-weight="700">←B→</text>
+            <text x="104" y="118" font-size="8" fill="#4f46e5" font-weight="700">←C→</text>
+            <text x="77" y="178" text-anchor="middle" font-size="8.5" fill="#3730a3" font-weight="700">← ANCHO LUZ (L) →</text>
+            <line x1="10" y1="173" x2="145" y2="173" stroke="#4f46e5" stroke-width="1" stroke-dasharray="4,2"/>
+            <line x1="148" y1="5" x2="148" y2="28" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="152" y="20" font-size="8" fill="#4f46e5" font-weight="700">T</text>
+          </svg>
+        </div>
+      </div>
+      <p class="info-note">⚠️ Mín. dintel A=300mm estándar. Para dintel reducido verificar sistema trasero. Fondo F mínimo = L+500mm para raíles horizontales.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">2. Panel y acabado</div>
+    <div class="card-body">
+      <div class="subgroup-label">Configuración del panel sándwich (40mm)</div>
+      <div class="check-group" id="se-panel"></div>
+      <div class="subgroup-label">Textura superficial</div>
+      <div class="check-group" id="se-textura"></div>
+      <div class="subgroup-label">Color</div>
+      <div class="check-group" id="se-color"></div>
+      <div class="field" style="margin-top:12px;max-width:240px;"><label>Código RAL especial</label><input type="text" id="se-ral" placeholder="Ej: RAL 6005"></div>
+      <div class="subgroup-label">Puerta peatonal insertada</div>
+      <div class="check-group" id="se-peatonal"></div>
+      <div class="field-grid" style="margin-top:12px;max-width:360px;">
+        <div class="field"><label>Ancho peatonal (mm)</label><input type="number" id="se-peat-w" placeholder="0"></div>
+        <div class="field"><label>Alto peatonal (mm)</label><input type="number" id="se-peat-h" placeholder="0"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">3. Motorización y seguridades</div>
+    <div class="card-body">
+      <div class="subgroup-label">Tipo de elevación</div>
+      <div class="check-group" id="se-elevacion"></div>
+      <div class="subgroup-label">Automatismo</div>
+      <div class="check-group" id="se-auto"></div>
+      <div class="subgroup-label">Seguridad y mandos</div>
+      <div class="check-group" id="se-seguridad"></div>
+      <div class="field" style="margin-top:12px;max-width:160px;"><label>Cantidad de mandos</label><input type="number" id="se-mandos" placeholder="0"></div>
+      <div class="subgroup-label">Alimentación eléctrica</div>
+      <div class="check-group" id="se-alimentacion"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header blue">4. Indicaciones técnicas adicionales</div>
+    <div class="card-body">
+      <div class="field"><label>Observaciones y condicionantes de obra</label><textarea id="se-notas" placeholder="Estado del umbral, tipo de fijación, instalaciones en dintel, trabajos previos necesarios..."></textarea></div>
+      <div class="field" style="margin-top:12px;"><label>Referencia de fotografías tomadas</label><input type="text" id="se-fotos" placeholder="foto1_hueco.jpg, foto2_techo.jpg..."></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Firmas y conformidad</div>
+    <div class="card-body">
+      <div class="sig-grid">
+        <div class="sig-box"><div class="sig-label">Técnico certificado SURTECHNIK</div><canvas class="sig-canvas" id="sig-se-tec" width="400" height="110"></canvas><button class="sig-clear" onclick="clearSig('sig-se-tec')">✕ Borrar</button></div>
+        <div class="sig-box"><div class="sig-label">Firma y conformidad del cliente</div><canvas class="sig-canvas" id="sig-se-cli" width="400" height="110"></canvas><button class="sig-clear" onclick="clearSig('sig-se-cli')">✕ Borrar</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== CRISTAL ===== -->
+<div class="form-panel" id="panel-cristal">
+  <div class="card">
+    <div class="card-header">Hoja de pedido · Puertas automáticas de cristal</div>
+    <div class="card-body">
+      <div class="field-grid">
+        <div class="field"><label>Cliente / Obra</label><input type="text" id="cr-cliente" placeholder="Nombre del cliente u obra"></div>
+        <div class="field"><label>Nº Presupuesto</label><input type="text" id="cr-presup" placeholder="ST-2026-XXX"></div>
+        <div class="field"><label>Dirección de instalación</label><input type="text" id="cr-dir" placeholder="Calle, número, municipio"></div>
+        <div class="field"><label>Fecha de trabajo</label><input type="date" id="cr-fecha"></div>
+        <div class="field"><label>Técnico responsable</label><input type="text" id="cr-tec" placeholder="Nombre del técnico"></div>
+        <div class="field"><label>Teléfono cliente</label><input type="tel" id="cr-tel" placeholder="6XX XXX XXX"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">1. Dimensionamiento del hueco</div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:20px;align-items:start;">
+        <table class="meas-table">
+          <thead><tr><th>Letra</th><th>Concepto</th><th>Medida</th></tr></thead>
+          <tbody>
+            <tr><td><span class="letter">L</span></td><td class="concept">Ancho libre entre mochetas</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="cr-L" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">H</span></td><td class="concept">Alto libre desde suelo terminado</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="cr-H" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">A</span></td><td class="concept">Espacio libre del dintel / caja de motor</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="cr-A" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">B</span></td><td class="concept">Mocheta lateral izquierda</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="cr-B" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">C</span></td><td class="concept">Mocheta lateral derecha</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="cr-C" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">E</span></td><td class="concept">Espesor del cristal</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="cr-E" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">F</span></td><td class="concept">Fondo libre para hoja en reposo</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="cr-F" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+          </tbody>
+        </table>
+        <div class="diagram-wrap" style="min-width:150px;">
+          <svg viewBox="0 0 155 175" width="145" height="165">
+            <rect x="10" y="28" width="135" height="130" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" rx="2"/>
+            <rect x="10" y="28" width="135" height="20" fill="#bae6fd" stroke="#0284c7" stroke-width="1"/>
+            <text x="77" y="42" text-anchor="middle" font-size="8.5" fill="#075985" font-weight="700">← CAJA MOTOR (A) →</text>
+            <text x="4" y="98" text-anchor="middle" font-size="8.5" fill="#0284c7" font-weight="700" transform="rotate(-90,12,98)">H</text>
+            <text x="14" y="108" font-size="8" fill="#0284c7" font-weight="700">←B→</text>
+            <text x="104" y="108" font-size="8" fill="#0284c7" font-weight="700">←C→</text>
+            <rect x="30" y="48" width="50" height="100" fill="rgba(186,230,253,0.5)" stroke="#0284c7" stroke-width="1.5" rx="1"/>
+            <text x="55" y="102" text-anchor="middle" font-size="8" fill="#0284c7" font-weight="700">HOJA</text>
+            <text x="77" y="168" text-anchor="middle" font-size="8.5" fill="#075985" font-weight="700">← ANCHO LUZ (L) →</text>
+            <line x1="10" y1="163" x2="145" y2="163" stroke="#0284c7" stroke-width="1" stroke-dasharray="4,2"/>
+          </svg>
+        </div>
+      </div>
+      <p class="info-note">⚠️ Mín. dintel A=120mm para caja de motor estándar. Para instalación frameless verificar anclaje en suelo. Espesor E habitual: 10mm templado / 8+8mm laminado.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">2. Tipología y cristal</div>
+    <div class="card-body">
+      <div class="subgroup-label">Tipo de puerta</div>
+      <div class="check-group" id="cr-tipo"></div>
+      <div class="subgroup-label">Tipo de cristal</div>
+      <div class="check-group" id="cr-cristal"></div>
+      <div class="subgroup-label">Acabado del perfil / marco</div>
+      <div class="check-group" id="cr-perfil"></div>
+      <div class="field" style="margin-top:12px;max-width:240px;"><label>Color / acabado especial</label><input type="text" id="cr-color" placeholder="Ej: Anodizado negro mate"></div>
+      <div class="subgroup-label">Accesorios de hoja</div>
+      <div class="check-group" id="cr-accesorios"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">3. Motorización, control de acceso y seguridades</div>
+    <div class="card-body">
+      <div class="subgroup-label">Sistema de motorización</div>
+      <div class="check-group" id="cr-motor"></div>
+      <div class="subgroup-label">Apertura / control de acceso</div>
+      <div class="check-group" id="cr-acceso"></div>
+      <div class="subgroup-label">Seguridad y detección</div>
+      <div class="check-group" id="cr-seguridad"></div>
+      <div class="field" style="margin-top:12px;max-width:160px;"><label>Cantidad de mandos / tarjetas</label><input type="number" id="cr-mandos" placeholder="0"></div>
+      <div class="subgroup-label">Alimentación eléctrica</div>
+      <div class="check-group" id="cr-alimentacion"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header blue">4. Indicaciones técnicas adicionales</div>
+    <div class="card-body">
+      <div class="field"><label>Observaciones y condicionantes de obra</label><textarea id="cr-notas" placeholder="Tipo de pavimento para guía de suelo, estado del dintel, tráfico estimado de personas/hora, normativa de accesibilidad aplicable..."></textarea></div>
+      <div class="field" style="margin-top:12px;"><label>Referencia de fotografías tomadas</label><input type="text" id="cr-fotos" placeholder="foto1_hueco.jpg, foto2_dintel.jpg..."></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Firmas y conformidad</div>
+    <div class="card-body">
+      <div class="sig-grid">
+        <div class="sig-box"><div class="sig-label">Técnico certificado SURTECHNIK</div><canvas class="sig-canvas" id="sig-cr-tec" width="400" height="110"></canvas><button class="sig-clear" onclick="clearSig('sig-cr-tec')">✕ Borrar</button></div>
+        <div class="sig-box"><div class="sig-label">Firma y conformidad del cliente</div><canvas class="sig-canvas" id="sig-cr-cli" width="400" height="110"></canvas><button class="sig-clear" onclick="clearSig('sig-cr-cli')">✕ Borrar</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BARRERA ===== -->
+<div class="form-panel" id="panel-barrera">
+  <div class="card">
+    <div class="card-header">Hoja de pedido · Barreras de control de acceso</div>
+    <div class="card-body">
+      <div class="field-grid">
+        <div class="field"><label>Cliente / Obra</label><input type="text" id="ba2-cliente" placeholder="Nombre del cliente u obra"></div>
+        <div class="field"><label>Nº Presupuesto</label><input type="text" id="ba2-presup" placeholder="ST-2026-XXX"></div>
+        <div class="field"><label>Dirección de instalación</label><input type="text" id="ba2-dir" placeholder="Calle, número, municipio"></div>
+        <div class="field"><label>Fecha de trabajo</label><input type="date" id="ba2-fecha"></div>
+        <div class="field"><label>Técnico responsable</label><input type="text" id="ba2-tec" placeholder="Nombre del técnico"></div>
+        <div class="field"><label>Teléfono cliente</label><input type="tel" id="ba2-tel" placeholder="6XX XXX XXX"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">1. Dimensionamiento del acceso</div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:20px;align-items:start;">
+        <table class="meas-table">
+          <thead><tr><th>Letra</th><th>Concepto</th><th>Medida</th></tr></thead>
+          <tbody>
+            <tr><td><span class="letter">W</span></td><td class="concept">Ancho total de calzada / paso</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="ba2-W" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">B</span></td><td class="concept">Longitud del brazo necesaria</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="ba2-B" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">H</span></td><td class="concept">Altura libre bajo brazo (vehículos)</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="ba2-H" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">P</span></td><td class="concept">Profundidad de cimentación disponible</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="ba2-P" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">D</span></td><td class="concept">Distancia entre barreras (si hay 2)</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="ba2-D" placeholder="0"><span class="mm-tag">mm</span></div></td></tr>
+            <tr><td><span class="letter">N</span></td><td class="concept">Nº de barreras a instalar</td><td><div style="display:flex;align-items:center"><input class="meas-input" type="number" id="ba2-N" placeholder="1"><span class="mm-tag">ud</span></div></td></tr>
+          </tbody>
+        </table>
+        <div class="diagram-wrap" style="min-width:150px;">
+          <svg viewBox="0 0 160 180" width="148" height="168">
+            <rect x="5" y="120" width="150" height="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" rx="1"/>
+            <rect x="14" y="60" width="22" height="60" fill="#1e1b4b" stroke="#312e81" stroke-width="1.5" rx="3"/>
+            <rect x="25" y="65" width="110" height="8" fill="#4f46e5" stroke="#3730a3" stroke-width="1" rx="2"/>
+            <text x="80" y="72" text-anchor="middle" font-size="7.5" fill="white" font-weight="700">BRAZO (B)</text>
+            <line x1="25" y1="69" x2="25" y2="120" stroke="#6366f1" stroke-width="1" stroke-dasharray="4,3"/>
+            <text x="80" y="100" text-anchor="middle" font-size="8" fill="#4f46e5" font-weight="700">H (altura libre)</text>
+            <text x="80" y="145" text-anchor="middle" font-size="8" fill="#374151" font-weight="700">← CALZADA (W) →</text>
+            <line x1="5" y1="140" x2="155" y2="140" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,2"/>
+          </svg>
+        </div>
+      </div>
+      <p class="info-note">⚠️ Para brazos > 4m usar sistema contrapesado o articulado. Verificar tipo de pavimento para cimentación. Prever canalización para bucle de inducción si aplica.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">2. Tipo de barrera y brazo</div>
+    <div class="card-body">
+      <div class="subgroup-label">Tipo de aplicación</div>
+      <div class="check-group" id="ba2-tipo"></div>
+      <div class="subgroup-label">Longitud del brazo</div>
+      <div class="check-group" id="ba2-longitud"></div>
+      <div class="subgroup-label">Tipo de brazo</div>
+      <div class="check-group" id="ba2-brazo"></div>
+      <div class="subgroup-label">Velocidad de operación</div>
+      <div class="check-group" id="ba2-velocidad"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header accent">3. Control de acceso, mandos y seguridades</div>
+    <div class="card-body">
+      <div class="subgroup-label">Sistema de activación / control</div>
+      <div class="check-group" id="ba2-control"></div>
+      <div class="subgroup-label">Detección de vehículos</div>
+      <div class="check-group" id="ba2-deteccion"></div>
+      <div class="subgroup-label">Seguridad y señalización</div>
+      <div class="check-group" id="ba2-seguridad"></div>
+      <div class="field" style="margin-top:12px;max-width:160px;"><label>Cantidad de mandos / tarjetas</label><input type="number" id="ba2-mandos" placeholder="0"></div>
+      <div class="subgroup-label">Alimentación eléctrica</div>
+      <div class="check-group" id="ba2-alimentacion"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header blue">4. Indicaciones técnicas adicionales</div>
+    <div class="card-body">
+      <div class="field"><label>Observaciones y condicionantes de obra</label><textarea id="ba2-notas" placeholder="Tráfico estimado de vehículos/hora, uso 24h o solo diurno, integración con cámara o videoportero, existencia de acera o bordillo, tipo de calzada..."></textarea></div>
+      <div class="field" style="margin-top:12px;"><label>Referencia de fotografías tomadas</label><input type="text" id="ba2-fotos" placeholder="foto1_acceso.jpg, foto2_calzada.jpg..."></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Firmas y conformidad</div>
+    <div class="card-body">
+      <div class="sig-grid">
+        <div class="sig-box"><div class="sig-label">Técnico certificado SURTECHNIK</div><canvas class="sig-canvas" id="sig-ba2-tec" width="400" height="110"></canvas><button class="sig-clear" onclick="clearSig('sig-ba2-tec')">✕ Borrar</button></div>
+        <div class="sig-box"><div class="sig-label">Firma y conformidad del cliente</div><canvas class="sig-canvas" id="sig-ba2-cli" width="400" height="110"></canvas><button class="sig-clear" onclick="clearSig('sig-ba2-cli')">✕ Borrar</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ===== HISTORIAL ===== -->
+<div class="form-panel" id="panel-historial">
+  <div class="card">
+    <div class="card-header gold">📋 Historial de obras guardadas</div>
+    <div class="card-body" id="hist-list">
+      <div class="hist-empty"><div>📂</div><p>No hay formularios guardados todavía.</p></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<div class="actions" id="main-actions">
+  <button class="btn btn-danger" onclick="clearForm()">🗑 Limpiar</button>
+  <button class="btn btn-secondary" onclick="saveForm()">💾 Guardar</button>
+  <button class="btn btn-primary" onclick="printForm()">🖨 Imprimir / PDF</button>
+</div>
+
+<!-- MODAL PDF -->
+<div class="modal-overlay hidden" id="pdf-modal">
+  <div class="modal">
+    <h2>💾 Formulario guardado</h2>
+    <p>El formulario se ha guardado en el historial. Ahora puedes exportarlo como PDF:</p>
+    <div class="modal-steps">
+      <div class="modal-step"><div class="step-num">1</div><span>Pulsa <strong>Imprimir / Guardar PDF</strong></span></div>
+      <div class="modal-step"><div class="step-num">2</div><span>En el diálogo, selecciona <strong>Guardar como PDF</strong> como destino</span></div>
+      <div class="modal-step"><div class="step-num">3</div><span>El PDF se guardará en tu carpeta de descargas</span></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Ahora no</button>
+      <button class="btn-print" onclick="closeModal(); window.print();">🖨 Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TIPOS = { enrollable:'🔄 Enrollable', batiente:'🚪 Batiente', corredera:'↔️ Corredera', seccional:'⬆️ Seccional', cristal:'🪟 Cristal', barrera:'🚧 Barrera' };
+const ICONS = { enrollable:'🔄', batiente:'🚪', corredera:'↔️', seccional:'⬆️', cristal:'🪟', barrera:'🚧' };
+const CLIENTE_ID = { enrollable:'en-cliente', batiente:'ba-cliente', corredera:'co-cliente', seccional:'se-cliente', cristal:'cr-cliente', barrera:'ba2-cliente' };
+const PRESUP_ID  = { enrollable:'en-presup',  batiente:'ba-presup',  corredera:'co-presup',  seccional:'se-presup',  cristal:'cr-presup',  barrera:'ba2-presup' };
+
+const OPTIONS = {
+  'en-lamas':['Ciega plana perfil P115','Microperforada redonda','Troquelada con ventanilla','Lama BP 90 térmica'],
+  'en-material':['Aluminio extruido reforzado','Acero galvanizado nivel 1','Acero inoxidable'],
+  'en-color':['Blanco 9010','Gris antracita 7016','Imitación madera clara','Imitación madera oscura','Lacado especial (ver RAL)'],
+  'en-accesorios':['Cajón de persiana integrado','Rejilla de ventilación','Guías reforzadas galvanizadas','Cerradura de seguridad','Cierre manual interior'],
+  'en-motor':['Manual con cerradura','Motor tubular eje','Motor centro de eje','Motor lateral industrial','Sin motor (manual)'],
+  'en-seguridad':['Cuadro electrónico','Fotocélulas emisor-receptor','Banda de seguridad','Vía radio','Teclado numérico','GSM / App móvil'],
+  'en-alimentacion':['230V monofásico','400V trifásico','Sin acometida (pendiente)'],
+  'ba-tipo':['Batiente 1 sola hoja','Batiente 2 hojas simétricas','Hojas asimétricas con peatonal','Pivotante central'],
+  'ba-sentido':['Apertura interior','Apertura exterior','Apertura izquierda','Apertura derecha'],
+  'ba-herrajes':['Bisagras regulables altura/presión','Pernos cojinete reforzados','Cerradura eléctrica de suelo','Cierre antipánico','Pasador de seguridad'],
+  'ba-acabado':['Hierro galvanizado','Aluminio lacado','Acero inoxidable','Imitación madera'],
+  'ba-auto':['Brazos electromecánicos lineales','Motores brazo articulado exterior','Actuadores enterrados bajo suelo','Sin automatismo'],
+  'ba-topes':['Tope físico central en suelo','Tope lateral en mocheta','Parada por inversión de consumo','Parada por encoder'],
+  'ba-seguridad':['Fotocélulas emisor-receptor','Borde sensible neumático','Vía radio','Teclado numérico','GSM / App móvil','Semáforo integrado'],
+  'ba-alimentacion':['230V monofásico','400V trifásico','Sin acometida (pendiente)'],
+  'co-sistema':['Con guía inferior embutida','Sistema autoportante cantilever','Rodillos canal en V','Rodillos canal en U'],
+  'co-material':['Bastidor hierro galvanizado','Aluminio soldado alta resistencia','Acero inoxidable'],
+  'co-relleno':['Chapa veneciana entrelazada','Barrotes verticales','Malla electrosoldada','Panel ciego','Madera sintética WPC'],
+  'co-color':['Gris antracita 7016','Negro 9005','Verde 6005','Blanco 9010','Lacado especial (ver RAL)'],
+  'co-peatonal':['Sin peatonal','Peatonal integrada en hoja','Peatonal independiente lateral'],
+  'co-motor':['Motor reductor < 600kg','Motor reductor 600–1200kg','Motor industrial > 1200kg','Uso intensivo 24V','Sin motor (manual)'],
+  'co-cremallera':['Cremallera nylon con alma de acero','Cremallera acero M4 atornillada','Cremallera aluminio'],
+  'co-seguridad':['Fotocélulas emisor-receptor','Luz de destello / baliza','Banda de seguridad en borde','Vía radio','Teclado numérico','GSM / App móvil'],
+  'co-alimentacion':['230V monofásico','400V trifásico','Sin acometida (pendiente)'],
+  'se-panel':['Acanalado fino multi-raya','Uniacanalado superior','Plano liso texturizado','Cuarterones tradicionales'],
+  'se-textura':['Woodgrain rugoso','Satín suave','Lisa sin textura','Antipinzamiento homologado'],
+  'se-color':['Blanco RAL 9010','Gris RAL 7016','Marrón RAL 8014','Lacado especial (ver RAL)'],
+  'se-peatonal':['Sin puerta peatonal','Puerta peatonal insertada en hoja'],
+  'se-elevacion':['Delantera estándar','Trasera (dintel reducido)','Vertical guillotina alta'],
+  'se-auto':['Motor de techo residencial','Motor de ataque al eje','Paracaídas de seguridad incluido','Sin motor (manual)'],
+  'se-seguridad':['Fotocélulas emisor-receptor','Borde sensible inferior','Vía radio','Teclado numérico','GSM / App móvil','Cierre de emergencia exterior'],
+  'se-alimentacion':['230V monofásico','400V trifásico','Sin acometida (pendiente)'],
+  'cr-tipo':['Corredera automática 1 hoja','Corredera automática 2 hojas','Batiente automática','Pivotante','Telescópica','Curva / radial'],
+  'cr-cristal':['Templado 10mm','Templado 12mm','Laminado 8+8mm','Laminado 10+10mm','Con control solar','Con privacidad (electrocrómico)','Serigrafado / vinilado'],
+  'cr-perfil':['Aluminio anodizado plata','Aluminio lacado negro','Aluminio lacado blanco','Aluminio dorado','Acero inoxidable','Sin marco (frameless)','Con zócalo de aluminio'],
+  'cr-accesorios':['Tirador de acero inoxidable','Fijo lateral / pared fija','Panel lateral fijo','Electroimán de retención','Cerradura eléctrica','Apertura de emergencia manual'],
+  'cr-motor':['Motor lineal superior','Motor oculto en suelo','Motor de suelo con raíl','Motor de techo central','Sistema de correa','Sistema de husillo'],
+  'cr-acceso':['Sensor de presencia (radar)','Detector de movimiento infrarrojo','Pulsador de apertura','Lector de tarjeta RFID','Lector biométrico','Interfono / videoportero','Temporizador de cierre','App móvil / GSM'],
+  'cr-seguridad':['Fotocélulas emisor-receptor','Borde sensible de cierre','Sensor de anti-atrapamiento','Apertura de emergencia','Modo nocturno (velocidad reducida)'],
+  'cr-alimentacion':['230V monofásico','Con batería de emergencia','Sin acometida (pendiente)'],
+  'ba2-tipo':['Aparcamiento residencial','Aparcamiento público / rotatorio','Control de acceso industrial','Peaje / cabina de control','Barrera peatonal / torniquete'],
+  'ba2-longitud':['Hasta 3 m','3 – 4 m','4 – 5 m','5 – 6 m','> 6 m (articulado)'],
+  'ba2-brazo':['Brazo recto aluminio','Brazo articulado plegable','Con faldón de seguridad inferior','Con señalización LED integrada','Con banda reflectante'],
+  'ba2-velocidad':['Estándar (4 – 6 s)','Rápida (2 – 3 s)','Alta velocidad (< 2 s)','Con función de seguridad anti-atropello'],
+  'ba2-control':['Mando a distancia radio','Tarjeta / llave RFID','Teclado numérico de código','Botonera de apertura','Ticket / dispensador','Interfono / videoportero','App móvil / GSM','Integración con software de gestión'],
+  'ba2-deteccion':['Bucle de inducción en suelo','Radar de detección de vehículo','Fotocélulas de seguridad','Sensor de presencia peatonal'],
+  'ba2-seguridad':['Luz de destello / baliza ámbar','Semáforo de acceso','Banda sensible anti-atrapamiento','Batería de emergencia','Cierre manual de emergencia','Cartel de señalización vial'],
+  'ba2-alimentacion':['230V monofásico','Con batería de emergencia 24h','Sin acometida (pendiente)'],
+};
+
+function buildCheckGroups() {
+  Object.entries(OPTIONS).forEach(([id, opts]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = opts.map(opt => `<label class="check-item" onclick="toggleCheck(this)"><input type="checkbox" value="${opt}"><div class="check-box"></div><span>${opt}</span></label>`).join('');
+  });
+}
+
+function toggleCheck(label) {
+  const cb = label.querySelector('input[type="checkbox"]');
+  cb.checked = !cb.checked;
+  label.classList.toggle('checked', cb.checked);
+}
+
+let currentForm = 'enrollable';
+function showForm(name, btn) {
+  currentForm = name;
+  document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sel-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('main-actions').style.display = name === 'historial' ? 'none' : 'flex';
+  if (name === 'historial') renderHistorial();
+}
+
+// FIRMAS
+function initSignatures() {
+  document.querySelectorAll('.sig-canvas').forEach(canvas => {
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    const pos = e => {
+      const r = canvas.getBoundingClientRect();
+      const sx = canvas.width / r.width, sy = canvas.height / r.height;
+      const src = e.touches ? e.touches[0] : e;
+      return { x: (src.clientX - r.left) * sx, y: (src.clientY - r.top) * sy };
+    };
+    const start = e => { e.preventDefault(); drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+    const draw  = e => { e.preventDefault(); if (!drawing) return; const p = pos(e); ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.strokeStyle = '#1e1b4b'; ctx.lineTo(p.x, p.y); ctx.stroke(); };
+    const stop  = () => { drawing = false; };
+    canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stop);    canvas.addEventListener('mouseleave', stop);
+    canvas.addEventListener('touchstart', start, {passive:false});
+    canvas.addEventListener('touchmove',  draw,  {passive:false});
+    canvas.addEventListener('touchend', stop);
+  });
+}
+
+function clearSig(id) { const c = document.getElementById(id); c.getContext('2d').clearRect(0,0,c.width,c.height); }
+
+// DATOS DEL FORMULARIO
+function getFormData(formName) {
+  const panel = document.getElementById('panel-' + formName);
+  if (!panel) return {};
+  const data = {};
+  panel.querySelectorAll('input, select, textarea').forEach(el => {
+    if (!el.id) return;
+    if (el.type === 'checkbox') data[el.id] = el.checked;
+    else data[el.id] = el.value;
+  });
+  return data;
+}
+
+function setFormData(formName, data) {
+  Object.entries(data).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.type === 'checkbox') { el.checked = val; el.closest('.check-item')?.classList.toggle('checked', val); }
+    else el.value = val;
+  });
+}
+
+// HISTORIAL
+function getHistory() { try { return JSON.parse(localStorage.getItem('surtechnik_hist') || '[]'); } catch { return []; } }
+function saveHistory(hist) { localStorage.setItem('surtechnik_hist', JSON.stringify(hist)); }
+
+function saveForm() {
+  const data = getFormData(currentForm);
+  const cliente = data[CLIENTE_ID[currentForm]] || 'Sin nombre';
+  const presup  = data[PRESUP_ID[currentForm]]  || '—';
+  const entry = {
+    id: Date.now(),
+    tipo: currentForm,
+    cliente,
+    presup,
+    fecha: new Date().toLocaleDateString('es-ES', {day:'2-digit', month:'2-digit', year:'numeric'}),
+    hora:  new Date().toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'}),
+    data
+  };
+  const hist = getHistory();
+  hist.unshift(entry);
+  saveHistory(hist);
+  showToast('✅ Guardado en historial');
+  document.getElementById('pdf-modal').classList.remove('hidden');
+}
+
+function closeModal() { document.getElementById('pdf-modal').classList.add('hidden'); }
+
+function renderHistorial() {
+  const hist = getHistory();
+  const container = document.getElementById('hist-list');
+  if (!hist.length) {
+    container.innerHTML = '<div class="hist-empty"><div>📂</div><p>No hay formularios guardados todavía.<br>Rellena un formulario y pulsa Guardar.</p></div>';
+    return;
+  }
+  container.innerHTML = hist.map(e => `
+    <div class="hist-item">
+      <div class="hist-icon">${ICONS[e.tipo] || '📄'}</div>
+      <div class="hist-info">
+        <h3>${e.cliente}</h3>
+        <p>${TIPOS[e.tipo]} · Presup: <strong>${e.presup}</strong></p>
+        <div class="hist-meta">Guardado el ${e.fecha} a las ${e.hora}</div>
+      </div>
+      <div class="hist-actions">
+        <button class="hist-btn hist-btn-load" onclick="loadEntry(${e.id})">📂 Abrir</button>
+        <button class="hist-btn hist-btn-pdf"  onclick="printEntry(${e.id})">🖨 PDF</button>
+        <button class="hist-btn hist-btn-del"  onclick="deleteEntry(${e.id})">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function loadEntry(id) {
+  const entry = getHistory().find(e => e.id === id);
+  if (!entry) return;
+  currentForm = entry.tipo;
+  document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sel-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + entry.tipo).classList.add('active');
+  document.getElementById('main-actions').style.display = 'flex';
+  const btns = document.querySelectorAll('.sel-btn');
+  const names = ['enrollable','batiente','corredera','seccional','cristal','barrera','historial'];
+  names.forEach((n,i) => { if (n === entry.tipo && btns[i]) btns[i].classList.add('active'); });
+  setFormData(entry.tipo, entry.data);
+  showToast('📂 Formulario cargado');
+}
+
+function printEntry(id) {
+  const entry = getHistory().find(e => e.id === id);
+  if (!entry) return;
+  loadEntry(id);
+  setTimeout(() => window.print(), 400);
+}
+
+function deleteEntry(id) {
+  if (!confirm('¿Eliminar este formulario del historial?')) return;
+  const hist = getHistory().filter(e => e.id !== id);
+  saveHistory(hist);
+  renderHistorial();
+  showToast('🗑 Eliminado del historial');
+}
+
+function clearForm() {
+  if (!confirm('¿Limpiar todos los datos del formulario actual?')) return;
+  const panel = document.getElementById('panel-' + currentForm);
+  panel.querySelectorAll('input, textarea').forEach(el => { el.value = ''; });
+  panel.querySelectorAll('.check-item').forEach(el => { el.classList.remove('checked'); el.querySelector('input').checked = false; });
+  panel.querySelectorAll('.sig-canvas').forEach(c => c.getContext('2d').clearRect(0,0,c.width,c.height));
+  showToast('🗑 Formulario limpiado');
+}
+
+function printForm() { window.print(); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// INIT
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+buildCheckGroups();
+initSignatures();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js')
+      .then(function(reg) { console.log('SW ok:', reg.scope); })
+      .catch(function(err) { console.log('SW err:', err); });
+  });
+}
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  window.deferredPrompt = e;
+});
+window.addEventListener('appinstalled', function() {
+  window.deferredPrompt = null;
+});
+</script>
+</body>
+</html>
